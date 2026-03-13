@@ -272,8 +272,10 @@ if __name__ == "__main__":
     
     print("Optimizing " + args.model_path)
 
-    # Initialize system state (RNG)
-    safe_state(args.quiet)
+    # Keep upstream behavior when --seed is omitted, but allow benchmark runs
+    # to request a true training seed explicitly.
+    training_seed = None if int(getattr(args, "seed", -1)) < 0 else int(args.seed)
+    safe_state(args.quiet, seed=training_seed)
 
     # Start GUI server, configure and run training
     if not args.disable_viewer:
