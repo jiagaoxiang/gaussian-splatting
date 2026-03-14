@@ -17,6 +17,7 @@ import torchvision.transforms.functional as tf
 from utils.loss_utils import ssim
 from lpipsPyTorch import lpips
 import json
+import traceback
 from tqdm import tqdm
 from utils.image_utils import psnr
 from argparse import ArgumentParser
@@ -89,8 +90,10 @@ def evaluate(model_paths):
                 json.dump(full_dict[scene_dir], fp, indent=True)
             with open(scene_dir + "/per_view.json", 'w') as fp:
                 json.dump(per_view_dict[scene_dir], fp, indent=True)
-        except:
-            print("Unable to compute metrics for model", scene_dir)
+        except Exception as exc:
+            print(f"Unable to compute metrics for model {scene_dir}: {exc}")
+            traceback.print_exc()
+            raise
 
 if __name__ == "__main__":
     device = torch.device("cuda:0")
